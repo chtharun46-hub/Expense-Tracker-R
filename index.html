@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Expense Tracker Analysis</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f4f4f9; color: #333; }
+        h1 { color: #2c3e50; }
+        pre { background: #2d3748; color: #f7fafc; padding: 15px; border-radius: 5px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
+    </style>
+</head>
+<body>
+    <h1>Expense Tracker Code Analysis</h1>
+    <p>Below is the R script used to clean data and generate the visualization trends:</p>
+    
+    <pre><code>
+        library(dplyr)
+library(ggplot2)
+
+# 1. Load data
+expenses <- read.csv("my_expenses.csv")
+
+# 2. Clean data
+expenses_clean <- expenses %>%
+  mutate(
+    Category = tolower(trimws(Category)),
+    Category = ifelse(Category == "groceries", "food", Category),
+    Date = as.Date(Date),
+    Month = format(Date, "%b %Y")
+  ) %>%
+  filter(!is.na(Amount) & Amount != "")
+
+# Chart 1: Spending by Category
+by_category <- expenses_clean %>%
+  group_by(Category) %>%
+  summarise(Total = sum(Amount))
+
+ggplot(by_category, aes(x = reorder(Category, -Total), y = Total)) +
+  geom_col(fill = "steelblue") +
+  labs(title = "Where my money went", x = "Category", y = "Total Spent (Rs.)") +
+  theme_minimal()
+
+# Chart 2: Monthly Trend
+by_month <- expenses_clean %>%
+  group_by(Month) %>%
+  summarise(Total = sum(Amount))
+
+by_month$Month <- factor(by_month$Month, levels = c("Jan 2025", "Feb 2025", "Mar 2025"))
+
+ggplot(by_month, aes(x = Month, y = Total, group = 1)) +
+  geom_line(color = "darkred") +
+  geom_point() +
+  labs(title = "Monthly Spending Trend", x = "Month", y = "Total Spent (Rs.)") +
+  theme_minimal()
+    
+    </code></pre>
+</body>
+</html>
